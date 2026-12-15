@@ -55,10 +55,13 @@ async function init(db) {
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS source_message_id BIGINT`;
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS admin_notice_message_id BIGINT`;
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()`;
-  // Compatibility with older support_messages schemas. Ensure the legacy column
-  // exists before altering it, otherwise init() itself fails and the bot stops responding.
+  // Legacy schema compatibility: admin_message_id is the existing primary key,
+  // and user_telegram_id used to reference the app's users table. Keep the legacy
+  // columns populated for every insert, but remove the users-table dependency so
+  // support tickets also work for people without an app account.
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS admin_message_id BIGINT`;
-  await db`ALTER TABLE support_messages ALTER COLUMN admin_message_id DROP NOT NULL`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS user_telegram_id BIGINT`;
+  await db`ALTER TABLE support_messages DROP CONSTRAINT IF EXISTS support_messages_user_telegram_id_fkey`;
 }
 
 const menu = {
@@ -143,6 +146,7 @@ async function handle(db, update) {
       FROM support_messages sm
       JOIN support_tickets t ON t.id = sm.ticket_id
       WHERE sm.admin_notice_message_id = ${message.reply_to_message.message_id}
+         OR sm.admin_message_id = ${message.reply_to_message.message_id}
       ORDER BY sm.id DESC LIMIT 1
     `;
     if (!mapped.length) {
@@ -169,8 +173,10 @@ async function handle(db, update) {
     }
 
     await db`
-      INSERT INTO support_messages (ticket_id, sender, text_content, source_chat_id, source_message_id)
-      VALUES (${ticket.id}, 'admin', ${body}, ${chatId}, ${message.message_id})
+      INSERT INTO support_messages
+        (admin_message_id, user_telegram_id, ticket_id, sender, text_content, source_chat_id, source_message_id)
+      VALUES
+        (${message.message_id}, ${ticket.telegram_id}, ${ticket.id}, 'admin', ${body}, ${chatId}, ${message.message_id})
     `;
     await db`
       UPDATE support_tickets SET status = 'Diproses', updated_at = NOW()
@@ -254,9 +260,9 @@ async function handle(db, update) {
   // Store the summary message ID so an admin can reply to it.
   await db`
     INSERT INTO support_messages
-      (ticket_id, sender, text_content, source_chat_id, source_message_id, admin_notice_message_id)
+      (admin_message_id, user_telegram_id, ticket_id, sender, text_content, source_chat_id, source_message_id, admin_notice_message_id)
     VALUES
-      (${ticket.id}, 'user', ${body}, ${chatId}, ${message.message_id}, ${notice.result.message_id})
+      (${notice.result.message_id}, ${message.from.id}, ${ticket.id}, 'user', ${body}, ${chatId}, ${message.message_id}, ${notice.result.message_id})
   `;
 
   // Copy the original media into admin chat and map its message ID too,
@@ -270,9 +276,9 @@ async function handle(db, update) {
     if (copied && copied.ok && copied.result && copied.result.message_id) {
       await db`
         INSERT INTO support_messages
-          (ticket_id, sender, text_content, source_chat_id, source_message_id, admin_notice_message_id)
+          (admin_message_id, user_telegram_id, ticket_id, sender, text_content, source_chat_id, source_message_id, admin_notice_message_id)
         VALUES
-          (${ticket.id}, 'user_attachment', ${body}, ${chatId}, ${message.message_id}, ${copied.result.message_id})
+          (${copied.result.message_id}, ${message.from.id}, ${ticket.id}, 'user_attachment', ${body}, ${chatId}, ${message.message_id}, ${copied.result.message_id})
       `;
     } else {
       console.error("Failed to copy user attachment to admin:", copied);
