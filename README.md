@@ -42,3 +42,16 @@ Aplikasi SakuraJapan tidak memerlukan akun atau login. Identitas pelapor diambil
 - Simpan semua kredensial hanya di Vercel Environment Variables.
 - Bot hanya dapat mengirim pesan kepada pengguna yang sudah memulai chat dengan bot.
 - Uji dengan akun pengguna dan admin sebelum mengumumkan bot ke publik.
+
+## Pembaruan database V1.4
+Webhook menjalankan migrasi ringan `ADD COLUMN IF NOT EXISTS` untuk memastikan kolom kategori tersedia pada tabel sesi yang mungkin sudah pernah dibuat sebelumnya.
+
+V1.5 menambahkan migrasi otomatis untuk kolom `created_at` pada `support_sessions` jika tabel lama belum memilikinya.
+
+
+## Pembaruan V1.6 — isi laporan dan balasan admin
+- Teks laporan pengguna dan caption lampiran sekarang dicantumkan pada notifikasi admin.
+- Foto, video, dokumen, audio, voice note, video note, dan animasi disalin ke chat admin.
+- Admin dapat membalas pesan ringkasan tiket atau pesan lampiran dengan fitur Reply/Balas.
+- Balasan teks maupun media admin diteruskan ke pengguna.
+- Setiap pesan lampiran admin dipetakan ke tiket yang benar.
