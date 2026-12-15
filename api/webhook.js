@@ -46,7 +46,15 @@ async function init(db) {
     admin_notice_message_id BIGINT,
     created_at TIMESTAMPTZ DEFAULT NOW()
   )`;
+  // Upgrade older support_messages tables in place. Existing rows are preserved.
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS id BIGSERIAL`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS ticket_id BIGINT`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS sender TEXT`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS text_content TEXT`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS source_chat_id BIGINT`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS source_message_id BIGINT`;
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS admin_notice_message_id BIGINT`;
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()`;
 }
 
 const menu = {
