@@ -59,3 +59,6 @@ V1.5 menambahkan migrasi otomatis untuk kolom `created_at` pada `support_session
 
 ## Pembaruan V1.7 — migrasi tabel pesan lama
 V1.7 menambahkan kolom yang diperlukan pada `support_messages` satu per satu menggunakan `ADD COLUMN IF NOT EXISTS`: `id`, `ticket_id`, `sender`, `text_content`, `source_chat_id`, `source_message_id`, `admin_notice_message_id`, dan `created_at`. Migrasi tidak menghapus tabel atau baris yang sudah ada. Baris lama yang belum memiliki `ticket_id` tidak otomatis dipasangkan ke tiket; pesan baru akan tersimpan dengan struktur yang benar.
+
+## V1.8 — kompatibilitas skema lama
+Pada tabel `support_messages` versi lama, kolom `admin_message_id` memiliki constraint NOT NULL. V1.8 melepas constraint tersebut karena versi terbaru menggunakan `admin_notice_message_id` untuk memetakan balasan admin. Data lama tidak dihapus.
