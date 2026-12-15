@@ -55,8 +55,9 @@ async function init(db) {
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS source_message_id BIGINT`;
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS admin_notice_message_id BIGINT`;
   await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()`;
-  // Legacy schema required admin_message_id, but V1.6+ stores the admin's reply mapping in admin_notice_message_id.
-  // Make the legacy column optional so new inserts are not rejected.
+  // Compatibility with older support_messages schemas. Ensure the legacy column
+  // exists before altering it, otherwise init() itself fails and the bot stops responding.
+  await db`ALTER TABLE support_messages ADD COLUMN IF NOT EXISTS admin_message_id BIGINT`;
   await db`ALTER TABLE support_messages ALTER COLUMN admin_message_id DROP NOT NULL`;
 }
 
