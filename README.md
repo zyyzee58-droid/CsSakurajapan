@@ -68,3 +68,10 @@ Pada tabel `support_messages` versi lama, kolom `admin_message_id` memiliki cons
 - Ensures legacy `admin_message_id` exists before changing its NOT NULL constraint.
 - Prevents webhook initialization from failing on databases without that legacy column.
 - Does not delete existing tables or rows.
+
+
+## V2.0 — kompatibilitas skema Neon lama
+- Mempertahankan primary key lama `admin_message_id` dan mengisinya pada semua insert pesan.
+- Mengisi kolom wajib `user_telegram_id` pada pesan laporan, lampiran, dan balasan admin.
+- Menghapus foreign key lama dari `support_messages.user_telegram_id` ke `users`, karena pusat bantuan harus menerima pengguna Telegram tanpa akun aplikasi.
+- Tidak menghapus tabel atau baris data.
