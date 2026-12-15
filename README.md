@@ -62,3 +62,9 @@ V1.7 menambahkan kolom yang diperlukan pada `support_messages` satu per satu men
 
 ## V1.8 — kompatibilitas skema lama
 Pada tabel `support_messages` versi lama, kolom `admin_message_id` memiliki constraint NOT NULL. V1.8 melepas constraint tersebut karena versi terbaru menggunakan `admin_notice_message_id` untuk memetakan balasan admin. Data lama tidak dihapus.
+
+
+## V1.9 — webhook initialization fix
+- Ensures legacy `admin_message_id` exists before changing its NOT NULL constraint.
+- Prevents webhook initialization from failing on databases without that legacy column.
+- Does not delete existing tables or rows.
