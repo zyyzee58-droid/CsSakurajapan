@@ -1,0 +1,44 @@
+# SakuraJapan Help Center
+
+Bot Telegram terpisah untuk menerima laporan pengguna SakuraJapanBot. Dibangun dengan Node.js, Vercel Functions, Telegram Bot API, dan Neon PostgreSQL.
+
+## Fitur
+- Kategori laporan: masalah aplikasi, pembayaran, kendala penggunaan fitur, pertanyaan umum, saran dan masukan.
+- Nomor tiket otomatis (`SJ-XXXXXXXX`).
+- Notifikasi laporan kepada admin.
+- Admin membalas dengan fitur Reply/Balas pada notifikasi tiket.
+- Tombol status Diproses dan Selesai.
+- Pengguna mengecek tiket terbaru dengan `/status`.
+- Mendukung teks dan lampiran Telegram.
+
+## Setup
+1. Buat bot baru melalui `@BotFather` dengan `/newbot`. Contoh nama: **SakuraJapan Help Center**.
+2. Buat repository GitHub baru, lalu unggah seluruh isi folder ini.
+3. Import repository ke Vercel dan deploy.
+4. Tambahkan Environment Variables di Vercel:
+
+| Variable | Isi |
+|---|---|
+| `SUPPORT_BOT_TOKEN` | Token dari BotFather |
+| `SUPPORT_ADMIN_TELEGRAM_ID` | Telegram ID admin |
+| `DATABASE_URL` | Connection string Neon PostgreSQL |
+| `APP_URL` | URL deployment Vercel, misalnya `https://sakura-help-center.vercel.app` |
+| `SUPPORT_WEBHOOK_SECRET` | String acak panjang |
+| `SETUP_SECRET` | Kunci acak untuk memasang webhook |
+
+5. Deploy ulang setelah menambahkan Environment Variables.
+6. Buka sekali: `https://DOMAIN-VERCEL-ANDA/api/setup-webhook?secret=SETUP_SECRET_ANDA`
+7. Jika respons Telegram menunjukkan `ok: true`, webhook sudah terpasang.
+
+Aplikasi SakuraJapan tidak memerlukan akun atau login. Identitas pelapor diambil dari Telegram. Tidak ada fitur VIP atau registrasi akun aplikasi. Tabel database dibuat otomatis pada webhook pertama. Anda boleh memakai database Neon yang sama dengan SakuraJapanBot; tabel bantuan menggunakan nama terpisah.
+
+## Penggunaan
+**Pengguna:** buka bot, tekan Start, pilih kategori, lalu kirim laporan. Simpan nomor tiket. Gunakan `/status` untuk melihat status tiket.
+
+**Admin:** buka chat admin untuk menerima notifikasi. Balas notifikasi dengan fitur Reply/Balas untuk mengirim jawaban ke pengguna. Gunakan tombol Diproses/Selesai untuk memperbarui status.
+
+## Keamanan dan batasan
+- Jangan membagikan token bot, URL database, atau secret.
+- Simpan semua kredensial hanya di Vercel Environment Variables.
+- Bot hanya dapat mengirim pesan kepada pengguna yang sudah memulai chat dengan bot.
+- Uji dengan akun pengguna dan admin sebelum mengumumkan bot ke publik.
