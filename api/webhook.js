@@ -6,6 +6,7 @@ async function tg(method,body){const r=await fetch(`https://api.telegram.org/bot
 async function init(db){
  await db`CREATE TABLE IF NOT EXISTS support_tickets(id BIGSERIAL PRIMARY KEY,public_id TEXT UNIQUE NOT NULL,telegram_id BIGINT NOT NULL,username TEXT,first_name TEXT,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'Menunggu',created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW())`;
  await db`CREATE TABLE IF NOT EXISTS support_sessions(telegram_id BIGINT PRIMARY KEY,category TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW())`;
+ await db`ALTER TABLE support_sessions ADD COLUMN IF NOT EXISTS category TEXT`;
  await db`CREATE TABLE IF NOT EXISTS support_messages(id BIGSERIAL PRIMARY KEY,ticket_id BIGINT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,sender TEXT NOT NULL,text_content TEXT,source_chat_id BIGINT,source_message_id BIGINT,admin_notice_message_id BIGINT,created_at TIMESTAMPTZ DEFAULT NOW())`;
 }
 const menu={inline_keyboard:[[{text:"🧾 Masalah bot/aplikasi",callback_data:"cat:Masalah bot/aplikasi"}],[{text:"💳 Pembayaran",callback_data:"cat:Pembayaran"}],[{text:"🛠️ Kendala penggunaan fitur",callback_data:"cat:Kendala penggunaan fitur"}],[{text:"💬 Pertanyaan umum",callback_data:"cat:Pertanyaan umum"}],[{text:"💡 Saran dan masukan",callback_data:"cat:Saran dan masukan"}],[{text:"📋 Cek status tiket",callback_data:"status"}]]};
